@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 Corazón con tu Nombre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .welcome-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 50px 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f, #c44569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .input-container {
+            margin: 30px 0;
+        }
+
+        input {
+            padding: 18px 30px;
+            font-size: 1.2rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            transform: scale(1.05);
+        }
+
+        button {
+            padding: 18px 50px;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .heart-section {
+            display: none;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .heart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+        }
+
+        #heartCanvas {
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 10px 30px rgba(255, 107, 107, 0.3));
+        }
+
+        .message {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            input, button {
+                font-size: 1rem;
+                padding: 15px 25px;
+            }
+
+            .welcome-section, .heart-container {
+                padding: 30px 20px;
+            }
+        }
+
+        .floating-hearts {
+            position: fixed;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.3;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="floatingHearts"></div>
+    
+    <div class="container">
+        <div class="welcome-section" id="welcomeSection">
+            <h1>💖 Corazón Personalizado 💖</h1>
+            <p class="subtitle">Crea un hermoso corazón con tu nombre</p>
+            <div class="input-container">
+                <input 
+                    type="text" 
+                    id="nameInput" 
+                    placeholder="Escribe tu nombre..."
+                    maxlength="20"
+                    autofocus
+                >
+            </div>
+            <button onclick="createHeart()">✨ Crear mi Corazón ✨</button>
+        </div>
+
+        <div class="heart-section" id="heartSection">
+            <div class="heart-container">
+                <canvas id="heartCanvas"></canvas>
+                <p class="message" id="message"></p>
+                <button class="reset-btn" onclick="resetApp()">🔄 Crear otro corazón</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Crear corazones flotantes de fondo
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.innerHTML = '💖';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 10 + 's';
+                heart.style.fontSize = (20 + Math.random() * 30) + 'px';
+                container.appendChild(heart);
+            }
+        }
+
+        createFloatingHearts();
+
+        // Permitir crear corazón con Enter
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                createHeart();
+            }
+        });
+
+        function createHeart() {
+            const name = document.getElementById('nameInput').value.trim();
+            
+            if (!name) {
+                alert('¡Por favor escribe tu nombre! 💕');
+                return;
+            }
+
+            // Ocultar sección de bienvenida y mostrar corazón
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('heartSection').style.display = 'block';
+            document.getElementById('message').textContent = `💝 Un corazón especial para ${name} 💝`;
+
+            // Dibujar el corazón
+            drawHeart(name);
+        }
+
+        function drawHeart(name) {
+            const canvas = document.getElementById('heartCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Configurar tamaño responsive
+            const size = Math.min(window.innerWidth - 80, 600);
+            canvas.width = size;
+            canvas.height = size;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = canvas.width / 600;
+
+            // Crear gradiente para el corazón
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#ff6b6b');
+            gradient.addColorStop(0.5, '#ee5a6f');
+            gradient.addColorStop(1, '#c44569');
+
+            // Generar puntos del corazón
+            const points = [];
+            const textToUse = name + ' ';
+            let textIndex = 0;
+
+            for (let angle = 0; angle < Math.PI * 2; angle += 0.02) {
+                const t = angle;
+                // Ecuación paramétrica del corazón
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                
+                points.push({
+                    x: centerX + x * scale * 8,
+                    y: centerY + y * scale * 8,
+                    char: textToUse[textIndex % textToUse.length]
+                });
+                
+                textIndex++;
+            }
+
+            // Agregar puntos internos del corazón
+            const innerPoints = [];
+            for (let r = 0.3; r <= 0.9; r += 0.15) {
+                for (let angle = 0; angle < Math.PI * 2; angle += 0.08) {
+                    const t = angle;
+                    const x = 16 * Math.pow(Math.sin(t), 3) * r;
+                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r;
+                    
+                    innerPoints.push({
+                        x: centerX + x * scale * 8,
+                        y: centerY + y * scale * 8,
+                        char: textToUse[textIndex % textToUse.length]
+                    });
+                    
+                    textIndex++;
+                }
+            }
+
+            // Animación de dibujo
+            let currentPoint = 0;
+            const totalPoints = points.length + innerPoints.length;
+
+            function animate() {
+                if (currentPoint < totalPoints) {
+                    const pointsToDraw = Math.min(15, totalPoints - currentPoint);
+                    
+                    for (let i = 0; i < pointsToDraw; i++) {
+                        const point = currentPoint < points.length 
+                            ? points[currentPoint] 
+                            : innerPoints[currentPoint - points.length];
+
+                        const fontSize = currentPoint < points.length ? 24 : 20;
+                        ctx.font = `bold ${fontSize * scale}px Arial`;
+                        ctx.fillStyle = gradient;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        
+                        // Efecto de sombra
+                        ctx.shadowColor = 'rgba(255, 107, 107, 0.5)';
+                        ctx.shadowBlur = 10 * scale;
+                        
+                        ctx.fillText(point.char, point.x, point.y);
+                        currentPoint++;
+                    }
+
+                    requestAnimationFrame(animate);
+                } else {
+                    // Efecto de brillo final
+                    ctx.shadowBlur = 30 * scale;
+                    ctx.shadowColor = 'rgba(255, 107, 107, 0.8)';
+                }
+            }
+
+            animate();
+        }
+
+        function resetApp() {
+            document.getElementById('welcomeSection').style.display = 'block';
+            document.getElementById('heartSection').style.display = 'none';
+            document.getElementById('nameInput').value = '';
+            document.getElementById('nameInput').focus();
+            
+            // Limpiar canvas
+            const canvas = document.getElementById('heartCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Hacer responsive al cambiar tamaño de ventana
+        window.addEventListener('resize', function() {
+            const heartSection = document.getElementById('heartSection');
+            if (heartSection.style.display === 'block') {
+                const name = document.getElementById('message').textContent.match(/para (.+) 💝/)[1];
+                drawHeart(name);
+            }
+        });
+    </script>
+</body>
+</html>
